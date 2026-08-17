@@ -14,8 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.serenefocus.ui.theme.SereneFocusTheme
 
 /**
 
@@ -26,6 +28,14 @@ Este código implementa las pantallas principales de la aplicación Pomodoro
 
 siguiendo el sistema de diseño Serene Focus.
  */
+
+@Preview(showBackground = true, name = "Vista previa")
+@Composable
+fun SereneFocusPreview(){
+    SereneFocusTheme {
+        SereneFocusApp()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
