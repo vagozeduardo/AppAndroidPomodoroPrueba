@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,8 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimeInput
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,7 +36,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.serenefocus.ui.theme.SereneFocusTheme
+import com.example.serenefocus.viewmodel.TimerViewModel
+import androidx.compose.runtime.getValue
 
 @Preview(showBackground = true, name = "Vista previa")
 @Composable
@@ -48,7 +51,23 @@ fun SereneFocusPreview3(){
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimerScreen(onBack: () -> Unit) {
+fun TimerScreen(
+    onBack: () -> Unit,
+    timerViewModel: TimerViewModel = viewModel()
+) {
+
+    val timeLeft by timerViewModel.timeLeft.collectAsState()
+    val currentSet by timerViewModel.currentSet.collectAsState()
+    val isRunning by timerViewModel.isRunning.collectAsState()
+    val totalTime by timerViewModel.totalTime.collectAsState()
+
+    val minutes = timeLeft / 60
+    val seconds = timeLeft % 60
+    val timeFormatted = String.format("%02d:%02d",minutes,seconds)
+
+    val currentProgress = if(totalTime > 0) timeLeft.toFloat() / totalTime.toFloat() else 1f
+
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -89,7 +108,7 @@ fun TimerScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = "Set 1/4",
+                    text = "Set $currentSet/4",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium
                 )
@@ -98,7 +117,7 @@ fun TimerScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(48.dp))
 
             // Tu componente del reloj que ya tienes
-            PomodoroTimer(progress = 0.7f) // 0.7f es mock para que se vea avanzado
+            PomodoroTimer(progress = currentProgress, timeString = timeFormatted) // 0.7f es mock para que se vea avanzado
 
             Spacer(modifier = Modifier.height(64.dp))
 
@@ -109,16 +128,19 @@ fun TimerScreen(onBack: () -> Unit) {
             ) {
                 // Botón principal (Pausar)
                 FilledIconButton(
-                    onClick = { /* Acción pausar */ },
+                    onClick = { timerViewModel.toggleTimer()},
                     modifier = Modifier.size(72.dp),
                     shape = CircleShape
                 ) {
-                    Icon(Icons.Default.Pause, contentDescription = "Pausar", modifier = Modifier.size(32.dp))
+                    Icon(
+                        imageVector = if (isRunning)Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = "Pausar/Iniciar",
+                        modifier = Modifier.size(32.dp))
                 }
 
                 // Botón secundario (Detener)
                 FilledTonalIconButton(
-                    onClick = { /* Acción detener */ },
+                    onClick = { timerViewModel.stopTimer()},
                     modifier = Modifier.size(72.dp),
                     shape = CircleShape
                 ) {
@@ -130,7 +152,7 @@ fun TimerScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun PomodoroTimer(progress: Float) {
+fun PomodoroTimer(progress: Float, timeString: String) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(240.dp)) {
         Canvas(modifier = Modifier.size(200.dp)) {
             drawArc(
@@ -148,6 +170,6 @@ fun PomodoroTimer(progress: Float) {
                 style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
             )
         }
-        Text("25:00", style = MaterialTheme.typography.displayMedium)
+        Text("$timeString", style = MaterialTheme.typography.displayMedium)
     }
 }
