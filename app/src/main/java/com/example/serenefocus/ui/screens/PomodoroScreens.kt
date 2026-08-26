@@ -19,14 +19,21 @@ fun SereneFocusPreview(){
     }
 }
 
+enum class Screen{
+    Home,
+    History,
+    Settings,
+    Timer
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SereneFocusApp() {
-    var currentScreen by remember { mutableStateOf("Home") }
+    var currentScreen by remember { mutableStateOf(Screen.Home) }
 
-    if (currentScreen == "Timer"){
+    if (currentScreen == Screen.Timer){
         TimerScreen(
-            onBack = {currentScreen = "Home"}
+            onBack = {currentScreen = Screen.Home}
         )
     }else{
         Scaffold(
@@ -41,20 +48,20 @@ fun SereneFocusApp() {
             bottomBar = {
                 NavigationBar {
                     NavigationBarItem(
-                        selected = currentScreen == "Home",
-                        onClick = { currentScreen = "Home" },
+                        selected = currentScreen == Screen.Home,
+                        onClick = { currentScreen = Screen.Home },
                         icon = { Icon(Icons.Default.Home, null) },
                         label = { Text("Inicio") }
                     )
                     NavigationBarItem(
-                        selected = currentScreen == "History",
-                        onClick = { currentScreen = "History" },
+                        selected = currentScreen == Screen.History,
+                        onClick = { currentScreen = Screen.History },
                         icon = { Icon(Icons.Default.History, null) },
                         label = { Text("Historial") }
                     )
                     NavigationBarItem(
-                        selected = currentScreen == "Settings",
-                        onClick = { currentScreen = "Settings" },
+                        selected = currentScreen == Screen.Settings,
+                        onClick = { currentScreen = Screen.Settings },
                         icon = { Icon(Icons.Default.Settings, null) },
                         label = { Text("Ajustes") }
                     )
@@ -63,8 +70,8 @@ fun SereneFocusApp() {
         ) { innerPadding ->
             Column(modifier = Modifier.padding(innerPadding)) {
                 when (currentScreen) {
-                    "Home" -> HomeScreen(onStarTimer = {currentScreen = "Timer"})
-                    "History" -> HistoryScreen()
+                    Screen.Home -> HomeScreen(onStarTimer = {currentScreen = Screen.Timer})
+                    Screen.History -> HistoryScreen()
                     else -> Text("Pantalla en desarrollo")
                 }
             }
