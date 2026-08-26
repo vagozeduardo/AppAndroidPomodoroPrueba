@@ -24,45 +24,50 @@ fun SereneFocusPreview(){
 fun SereneFocusApp() {
     var currentScreen by remember { mutableStateOf("Home") }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Serene Focus", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    Icon(Icons.Default.Spa, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    if (currentScreen == "Timer"){
+        TimerScreen(
+            onBack = {currentScreen = "Home"}
+        )
+    }else{
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("Serene Focus", fontWeight = FontWeight.Bold) },
+                    navigationIcon = {
+                        Icon(Icons.Default.Spa, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                )
+            },
+            bottomBar = {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = currentScreen == "Home",
+                        onClick = { currentScreen = "Home" },
+                        icon = { Icon(Icons.Default.Home, null) },
+                        label = { Text("Inicio") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == "History",
+                        onClick = { currentScreen = "History" },
+                        icon = { Icon(Icons.Default.History, null) },
+                        label = { Text("Historial") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == "Settings",
+                        onClick = { currentScreen = "Settings" },
+                        icon = { Icon(Icons.Default.Settings, null) },
+                        label = { Text("Ajustes") }
+                    )
                 }
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = currentScreen == "Home",
-                    onClick = { currentScreen = "Home" },
-                    icon = { Icon(Icons.Default.Home, null) },
-                    label = { Text("Inicio") }
-                )
-                NavigationBarItem(
-                    selected = currentScreen == "History",
-                    onClick = { currentScreen = "History" },
-                    icon = { Icon(Icons.Default.History, null) },
-                    label = { Text("Historial") }
-                )
-                NavigationBarItem(
-                    selected = currentScreen == "Settings",
-                    onClick = { currentScreen = "Settings" },
-                    icon = { Icon(Icons.Default.Settings, null) },
-                    label = { Text("Ajustes") }
-                )
             }
-        }
-    ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            when (currentScreen) {
-                "Home" -> HomeScreen(onStarTimer = {})
-                "History" -> HistoryScreen()
-                else -> Text("Pantalla en desarrollo")
+        ) { innerPadding ->
+            Column(modifier = Modifier.padding(innerPadding)) {
+                when (currentScreen) {
+                    "Home" -> HomeScreen(onStarTimer = {currentScreen = "Timer"})
+                    "History" -> HistoryScreen()
+                    else -> Text("Pantalla en desarrollo")
+                }
             }
         }
     }
-
 }
