@@ -36,17 +36,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.serenefocus.ui.theme.SereneFocusTheme
+import java.util.Timer
 
 @Preview(showBackground = true, name = "Vista previa")
 @Composable
 fun SereneFocusPreview2(){
     SereneFocusTheme {
-        HomeScreen()
+        HomeScreen(onStarTimer = {})
     }
 }
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(modifier: Modifier = Modifier,onStarTimer: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("FAVORITOS", style = MaterialTheme.typography.labelSmall)
         Row(
@@ -120,7 +121,7 @@ fun HomeScreen() {
                 Text("4 Sets x 25 Min", style = MaterialTheme.typography.headlineMedium)
                 Text("Descansos: 5 min", style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = {}) {
+                Button(onClick = onStarTimer) {
                     Icon(Icons.Default.PlayArrow, null)
                     Spacer(Modifier.width(8.dp))
                     Text("Iniciar")

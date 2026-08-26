@@ -58,7 +58,7 @@ fun SereneFocusApp() {
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
-                "Home" -> HomeScreen()
+                "Home" -> HomeScreen(onStarTimer = {})
                 "History" -> HistoryScreen()
                 else -> Text("Pantalla en desarrollo")
             }
