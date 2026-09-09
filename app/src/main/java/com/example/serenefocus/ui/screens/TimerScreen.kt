@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.serenefocus.ui.theme.SereneFocusTheme
 import com.example.serenefocus.viewmodel.TimerViewModel
 import androidx.compose.runtime.getValue
+import com.example.serenefocus.viewmodel.PomodoroMode
 
 @Preview(showBackground = true, name = "Vista previa")
 @Composable
@@ -60,6 +61,7 @@ fun TimerScreen(
     val currentSet by timerViewModel.currentSet.collectAsState()
     val isRunning by timerViewModel.isRunning.collectAsState()
     val totalTime by timerViewModel.totalTime.collectAsState()
+    val currentMode by timerViewModel.currentMode.collectAsState()
 
     val minutes = timeLeft / 60
     val seconds = timeLeft % 60
@@ -114,6 +116,16 @@ fun TimerScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = when(currentMode){
+                    PomodoroMode.FOCUS -> "FOCUS TIME"
+                    PomodoroMode.SHORT_BREAK -> "DESCANSO CORTO"
+                    PomodoroMode.LONG_BREAK -> "DESCANSO LARGO"
+                },
+
+            )
+
             Spacer(modifier = Modifier.height(48.dp))
 
             // Tu componente del reloj que ya tienes
@@ -142,7 +154,8 @@ fun TimerScreen(
                 FilledTonalIconButton(
                     onClick = { timerViewModel.stopTimer()},
                     modifier = Modifier.size(72.dp),
-                    shape = CircleShape
+                    shape = CircleShape,
+                    enabled = !isRunning
                 ) {
                     Icon(Icons.Default.Stop, contentDescription = "Detener", modifier = Modifier.size(24.dp))
                 }

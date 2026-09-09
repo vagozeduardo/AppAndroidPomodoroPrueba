@@ -9,11 +9,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+enum class PomodoroMode{
+    FOCUS,
+    SHORT_BREAK,
+    LONG_BREAK
+}
+
 class TimerViewModel : ViewModel() {
     // valores por defecto
     private val focusTimeMin = 1;
-    private val shortBreakMin = 5;
-    private val longBreakMin = 30
+    private val shortBreakMin = 1;
+    private val longBreakMin = 1
     private val totalSets = 4
     // hilo de ejecucion del reloj
     private var timerJob: Job? = null
@@ -22,12 +28,13 @@ class TimerViewModel : ViewModel() {
     private val _currentSet = MutableStateFlow(1)
     private val _isRunning = MutableStateFlow(false)
     private val _totalTime = MutableStateFlow(focusTimeMin * 60)
+    private val _currentMode= MutableStateFlow(PomodoroMode.FOCUS)
 
     val timeLeft: StateFlow<Int> = _timeLeft.asStateFlow()
     val currentSet: StateFlow<Int> = _currentSet.asStateFlow()
     val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
     val totalTime: StateFlow<Int> = _totalTime.asStateFlow()
-
+    val currentMode: StateFlow<PomodoroMode> = _currentMode.asStateFlow()
     fun toggleTimer(){
         if (_isRunning.value){
             pauseTimer()
@@ -39,15 +46,45 @@ class TimerViewModel : ViewModel() {
     private fun startTimer(){
         _isRunning.value = true
         timerJob = viewModelScope.launch {
-            while (_isRunning.value && _timeLeft.value > 0){
-                delay(1000L)
-                _timeLeft.value -= 1
-            }
-            if (_timeLeft.value == 0){
-                _isRunning.value = false
-                _currentSet.value++
+            while (_isRunning.value){
+                if (_timeLeft.value > 0){
+                    delay(1000L)
+                    _timeLeft.value -= 1
+                }else{
+                    onPhaseComplete()
+                }
             }
         }
+    }
+
+    private fun onPhaseComplete(){
+        when(_currentMode.value){
+            PomodoroMode.FOCUS -> {
+                if (_currentSet.value < totalSets) {
+                    // Si aún no terminamos los 4 sets, toca Descanso Corto
+                    _currentMode.value = PomodoroMode.SHORT_BREAK
+                    setupTimer(shortBreakMin)
+                } else {
+                    // Si ya completamos el Set 4, toca Descanso Largo
+                    _currentMode.value = PomodoroMode.LONG_BREAK
+                    setupTimer(longBreakMin)
+                }
+            }
+            PomodoroMode.SHORT_BREAK -> {
+                _currentSet.value += 1
+                _currentMode.value = PomodoroMode.FOCUS
+                setupTimer(focusTimeMin)
+            }
+            PomodoroMode.LONG_BREAK -> {
+                stopTimer()
+            }
+        }
+    }
+
+    private fun setupTimer(minutes: Int){
+        val seconds = minutes * 60
+        _totalTime.value = seconds
+        _timeLeft.value = seconds
     }
 
     private fun pauseTimer(){
