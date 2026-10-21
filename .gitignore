@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# ignored files from Android Studio
+.idea/
+*.iml
+.gradle/
+build/
