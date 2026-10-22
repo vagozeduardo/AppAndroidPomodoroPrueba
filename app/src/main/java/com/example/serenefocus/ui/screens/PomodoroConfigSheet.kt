@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -16,19 +17,43 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.serenefocus.ui.theme.SereneFocusTheme
+import com.example.serenefocus.viewmodel.TimerViewModel
 
 
 @Preview(showBackground = true, name = "Vista previa")
 @Composable
-fun SereneFocusPreview4(){
+fun SereneFocusPreview4() {
     SereneFocusTheme {
-        SheetContent(onSave = {})
+        SheetContent(
+            workSets = 4,
+            onWorkSetsChange = {},
+            workMin = 25,
+            onWorkMinChange = {},
+            breakMin = 5,
+            onBreakMinChange = {},
+            longBreakMin = 30,
+            onlongBreakMinChange = {},
+            onSave = {}
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PomodoroConfigSheet(onDismiss: () -> Unit){
+fun PomodoroConfigSheet(
+    timerViewModel: TimerViewModel,
+    onDismiss: () -> Unit
+) {
+
+    val currentWorkSets by timerViewModel.totalSetsConfig.collectAsState()
+    val currentWorkMin by timerViewModel.focusTimeMin.collectAsState()
+    val currentBreakMin by timerViewModel.shortBreakMin.collectAsState()
+    val currentLongBreakMin by timerViewModel.longBreakMin.collectAsState()
+
+    var tempWorkSets by remember { mutableStateOf(currentWorkSets) }
+    var tempWorkMin by remember { mutableStateOf(currentWorkMin) }
+    var tempBreakMin by remember { mutableStateOf(currentBreakMin) }
+    var tempLongBreakMin by remember { mutableStateOf(currentLongBreakMin) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -37,18 +62,41 @@ fun PomodoroConfigSheet(onDismiss: () -> Unit){
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        SheetContent(onSave = onDismiss)
+        SheetContent(
+            workSets = tempWorkSets,
+            onWorkSetsChange = { tempWorkSets = it },
+            workMin = tempWorkMin,
+            onWorkMinChange = { tempWorkMin = it },
+            breakMin = tempBreakMin,
+            onBreakMinChange = { tempBreakMin = it },
+            longBreakMin = tempLongBreakMin,
+            onlongBreakMinChange = { tempLongBreakMin = it },
+            onSave = {
+                timerViewModel.updateConfig(
+                    workSets = tempWorkSets,
+                    workMin = tempWorkMin,
+                    breakMin = tempBreakMin,
+                    longBreakMin = tempLongBreakMin
+                )
+                onDismiss()
+            }
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SheetContent(onSave: () -> Unit){
-    var focusTime by remember { mutableStateOf(25) }
-    var focusSets by remember { mutableStateOf(4) }
-    var focusSetsDC by remember { mutableStateOf(focusSets-1) }
-    var focusTimeDC by remember { mutableStateOf(5) }
-    var focusTimeDL by remember { mutableStateOf(30) }
+fun SheetContent(
+    workSets: Int,
+    onWorkSetsChange: (Int) -> Unit,
+    workMin: Int,
+    onWorkMinChange: (Int) -> Unit,
+    breakMin: Int,
+    onBreakMinChange: (Int) -> Unit,
+    longBreakMin: Int,
+    onlongBreakMinChange: (Int) -> Unit,
+    onSave: () -> Unit
+) {
 
     Column(
         modifier = Modifier
@@ -67,38 +115,38 @@ fun SheetContent(onSave: () -> Unit){
 
         NumberInputField(
             label = "SETs DE TRABAJO",
-            value = focusSets,
-            onValueChange = { focusSets = it },
+            value = workSets,
+            onValueChange = onWorkSetsChange,
             minValue = 1,
-            maxValue = 60
+            maxValue = 10
         )
         NumberInputField(
             label = "MINUTOS DE TRABAJO",
-            value = focusTime,
-            onValueChange = { focusTime = it },
+            value = workMin,
+            onValueChange = onWorkMinChange,
             minValue = 1,
             maxValue = 60
         )
 
         NumberInputField(
             label = "SETs DE DESCANZO CORTO",
-            value = focusSetsDC,
-            onValueChange = { focusSetsDC = it },
+            value = if (workSets > 1) workSets - 1 else 1,
+            onValueChange = {},
             minValue = 1,
-            maxValue = 60
+            maxValue = 10
         )
         NumberInputField(
             label = "MINUTOS DE DESCANZO CORTO",
-            value = focusTimeDC,
-            onValueChange = { focusTimeDC = it },
+            value = breakMin,
+            onValueChange = onBreakMinChange,
             minValue = 1,
-            maxValue = 60
+            maxValue = 30
         )
 
         NumberInputField(
             label = "MINUTOS DE DESCANZO LARGO",
-            value = focusTimeDL,
-            onValueChange = { focusTimeDL = it },
+            value = longBreakMin,
+            onValueChange = onlongBreakMinChange,
             minValue = 1,
             maxValue = 60
         )
@@ -107,7 +155,9 @@ fun SheetContent(onSave: () -> Unit){
 
         Button(
             onClick = onSave,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
         ) {
             Text("Guardar Cambios")
         }

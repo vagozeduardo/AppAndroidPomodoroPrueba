@@ -62,6 +62,7 @@ fun TimerScreen(
     val isRunning by timerViewModel.isRunning.collectAsState()
     val totalTime by timerViewModel.totalTime.collectAsState()
     val currentMode by timerViewModel.currentMode.collectAsState()
+    val sets by timerViewModel.totalSetsConfig.collectAsState()
 
     val minutes = timeLeft / 60
     val seconds = timeLeft % 60
@@ -110,7 +111,7 @@ fun TimerScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = "Set $currentSet/4",
+                    text = "Set $currentSet/$sets",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium
                 )

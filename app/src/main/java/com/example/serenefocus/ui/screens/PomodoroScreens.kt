@@ -8,7 +8,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.serenefocus.ui.theme.SereneFocusTheme
+import com.example.serenefocus.viewmodel.TimerViewModel
 
 
 @Preview(showBackground = true, name = "Vista previa")
@@ -28,12 +30,15 @@ enum class Screen{
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SereneFocusApp() {
+fun SereneFocusApp(
+    timerViewModel: TimerViewModel = viewModel()
+) {
     var currentScreen by remember { mutableStateOf(Screen.Home) }
 
     if (currentScreen == Screen.Timer){
         TimerScreen(
-            onBack = {currentScreen = Screen.Home}
+            onBack = {currentScreen = Screen.Home},
+            timerViewModel = timerViewModel
         )
     }else{
         Scaffold(
@@ -70,7 +75,10 @@ fun SereneFocusApp() {
         ) { innerPadding ->
             Column(modifier = Modifier.padding(innerPadding)) {
                 when (currentScreen) {
-                    Screen.Home -> HomeScreen(onStarTimer = {currentScreen = Screen.Timer})
+                    Screen.Home -> HomeScreen(
+                        onStarTimer = {currentScreen = Screen.Timer},
+                        timerViewModel = timerViewModel
+                    )
                     Screen.History -> HistoryScreen()
                     else -> Text("Pantalla en desarrollo")
                 }

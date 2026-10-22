@@ -33,22 +33,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.serenefocus.ui.theme.SereneFocusTheme
+import com.example.serenefocus.viewmodel.TimerViewModel
+
 
 @Preview(showBackground = true, name = "Vista previa")
 @Composable
 fun SereneFocusPreview2(){
     SereneFocusTheme {
-        HomeScreen(onStarTimer = {})
+        HomeScreen(
+            onStarTimer = {},
+            timerViewModel = TimerViewModel()
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier,onStarTimer: () -> Unit) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    onStarTimer: () -> Unit,
+    timerViewModel: TimerViewModel
+) {
 
     var showConfigSheet by remember {mutableStateOf(false)}
+    val sets by timerViewModel.totalSetsConfig.collectAsState()
+    val focusTime by timerViewModel.focusTimeMin.collectAsState()
+    val breakTime by timerViewModel.shortBreakMin.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
         Text("FAVORITOS", style = MaterialTheme.typography.labelSmall)
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -94,7 +108,9 @@ fun HomeScreen(modifier: Modifier = Modifier,onStarTimer: () -> Unit) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Card(
-            modifier = Modifier.fillMaxWidth().height(200.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp),
             shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         ) {
@@ -110,7 +126,9 @@ fun HomeScreen(modifier: Modifier = Modifier,onStarTimer: () -> Unit) {
 
                 ) {
                     Text("name pomodoro")
-                    Spacer(modifier = Modifier.width(150.dp).height(2.dp))
+                    Spacer(modifier = Modifier
+                        .width(150.dp)
+                        .height(2.dp))
                     IconButton(onClick = {showConfigSheet = true}) {
                         Icon(
                             imageVector = Icons.Default.Settings,
@@ -118,8 +136,8 @@ fun HomeScreen(modifier: Modifier = Modifier,onStarTimer: () -> Unit) {
                             )
                     }
                 }
-                Text("4 Sets x 25 Min", style = MaterialTheme.typography.headlineMedium)
-                Text("Descansos: 5 min", style = MaterialTheme.typography.bodyMedium)
+                Text("$sets Sets x $focusTime Min", style = MaterialTheme.typography.headlineMedium)
+                Text("Descansos: $breakTime min", style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onStarTimer) {
                     Icon(Icons.Default.PlayArrow, null)
@@ -181,6 +199,7 @@ fun HomeScreen(modifier: Modifier = Modifier,onStarTimer: () -> Unit) {
 
     if (showConfigSheet) {
         PomodoroConfigSheet(
+            timerViewModel = timerViewModel,
             onDismiss = { showConfigSheet = false }
         )
     }
