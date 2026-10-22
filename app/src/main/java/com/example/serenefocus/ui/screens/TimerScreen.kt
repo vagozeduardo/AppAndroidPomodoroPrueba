@@ -63,6 +63,7 @@ fun TimerScreen(
     val totalTime by timerViewModel.totalTime.collectAsState()
     val currentMode by timerViewModel.currentMode.collectAsState()
     val sets by timerViewModel.totalSetsConfig.collectAsState()
+    val pomodoroName by timerViewModel.pomodoroName.collectAsState()
 
     val minutes = timeLeft / 60
     val seconds = timeLeft % 60
@@ -75,7 +76,7 @@ fun TimerScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    Text("Ejemplo-actividad 1", style = MaterialTheme.typography.titleMedium)
+                    Text("$pomodoroName", style = MaterialTheme.typography.titleMedium)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

@@ -21,11 +21,13 @@ class TimerViewModel : ViewModel() {
     private val _shortBreakMin = MutableStateFlow(5)
     private val _longBreakMin = MutableStateFlow(30)
     private val _totalSetsConfig = MutableStateFlow(4)
+    private val _pomodoroName = MutableStateFlow("Mi Pomodoro")
 
     val focusTimeMin: StateFlow<Int> = _focusTimeMin.asStateFlow()
     val shortBreakMin: StateFlow<Int> = _shortBreakMin.asStateFlow()
     val longBreakMin: StateFlow<Int> = _longBreakMin.asStateFlow()
     val totalSetsConfig: StateFlow<Int> = _totalSetsConfig.asStateFlow()
+    val pomodoroName: StateFlow<String> = _pomodoroName.asStateFlow()
 
     // hilo de ejecucion del reloj
     private var timerJob: Job? = null
@@ -41,6 +43,7 @@ class TimerViewModel : ViewModel() {
     val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
     val totalTime: StateFlow<Int> = _totalTime.asStateFlow()
     val currentMode: StateFlow<PomodoroMode> = _currentMode.asStateFlow()
+
     fun toggleTimer(){
         if (_isRunning.value){
             pauseTimer()
@@ -112,6 +115,13 @@ class TimerViewModel : ViewModel() {
 
         if (!_isRunning.value){
             stopTimer()
+        }
+    }
+
+    // cambiar nombre del set
+    fun updatePomodoroName(newName: String){
+        if (newName.isNotBlank()){
+            _pomodoroName.value = newName.trim()
         }
     }
 

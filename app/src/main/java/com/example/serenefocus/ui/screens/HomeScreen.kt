@@ -1,5 +1,6 @@
 package com.example.serenefocus.ui.screens
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
@@ -25,11 +27,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.serenefocus.ui.theme.SereneFocusTheme
@@ -59,6 +64,10 @@ fun HomeScreen(
     val sets by timerViewModel.totalSetsConfig.collectAsState()
     val focusTime by timerViewModel.focusTimeMin.collectAsState()
     val breakTime by timerViewModel.shortBreakMin.collectAsState()
+    val pomodoroName by timerViewModel.pomodoroName.collectAsState()
+
+    var isEditingName by remember { mutableStateOf(false) }
+    var tempName by remember(pomodoroName) { mutableStateOf(pomodoroName) }
 
     Column(modifier = Modifier
         .fillMaxSize()
@@ -125,7 +134,41 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
 
                 ) {
-                    Text("name pomodoro")
+
+                    if (isEditingName){
+                        OutlinedTextField(
+                            value = tempName,
+                            onValueChange = {tempName = it},
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                            textStyle = MaterialTheme.typography.titleMedium,
+                            trailingIcon = {
+                                IconButton(onClick = {
+                                    timerViewModel.updatePomodoroName(tempName)
+                                    isEditingName = false
+                                }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = "Guardar Nombre"
+                                    )
+                                }
+                            }
+                        )
+                    }else{
+                        Text(
+                            text = pomodoroName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.pointerInput(Unit){
+                                detectTapGestures(
+                                    onDoubleTap = {
+                                        tempName = pomodoroName
+                                        isEditingName = true
+                                    }
+                                )
+                            }
+                        )
+                    }
                     Spacer(modifier = Modifier
                         .width(150.dp)
                         .height(2.dp))
