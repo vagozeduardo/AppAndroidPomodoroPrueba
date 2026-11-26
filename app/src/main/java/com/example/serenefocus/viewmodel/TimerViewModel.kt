@@ -2,6 +2,7 @@ package com.example.serenefocus.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.serenefocus.data.repository.SereneFocusRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,9 @@ class TimerViewModel : ViewModel() {
     private val _longBreakMin = MutableStateFlow(30)
     private val _totalSetsConfig = MutableStateFlow(4)
     private val _pomodoroName = MutableStateFlow("Mi Pomodoro")
+
+    // private val repository: SereneFocusRepository
+    private var currentLogId: Long? = null
 
     val focusTimeMin: StateFlow<Int> = _focusTimeMin.asStateFlow()
     val shortBreakMin: StateFlow<Int> = _shortBreakMin.asStateFlow()
